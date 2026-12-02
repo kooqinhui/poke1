@@ -5,307 +5,143 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>信笔涂鸦 · 联机抽牌房</title>
   <style>
-    body{margin:0;font-family:sans-serif;background:#123524;color:#f4f7f5;padding:14px}
-    .box{max-width:760px;margin:0 auto;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px;margin-bottom:12px}
+    body{margin:0;font-family:sans-serif;background:#123524;color:#f4f7f5;padding:12px}
+    .box{max-width:720px;margin:0 auto 10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-    input{padding:8px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#fff;font-size:14px}
+    input{padding:8px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#fff;font-size:14px}
     button{padding:8px 12px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:14px}
-    .gold{background:#f59e0b;color:#111}
-    .blue{background:#2563eb;color:#fff}
-    .ghost{background:#334155;color:#fff}
-    .cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:130px;align-items:center;margin:14px 0}
-    .card{width:96px;height:136px;border-radius:10px;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer}
-    .card.back{background:repeating-linear-gradient(45deg,#1e3a8a,#1e3a8a 6px,#172554 6px,#172554 12px);color:#fde68a;justify-content:center;align-items:center;border:2px solid #fff}
-    .red{color:#dc2626}
-    .log{max-height:180px;overflow:auto;font-size:13px;line-height:1.5}
-    .muted{color:#cbd5e1;font-size:13px}
+    .gold{background:#f59e0b;color:#111}.blue{background:#2563eb;color:#fff}.ghost{background:#334155;color:#fff}
+    .cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:120px;align-items:center;margin:12px 0}
+    .card{width:90px;height:128px;border-radius:10px;background:#fff;color:#111;display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:800;box-shadow:0 5px 12px rgba(0,0,0,.35);cursor:pointer}
+    .card.back{background:#1e3a8a;color:#fde68a;font-size:14px;border:2px solid #fff}
+    .red{color:#dc2626}.muted{color:#cbd5e1;font-size:13px}.log{max-height:160px;overflow:auto;font-size:13px;line-height:1.5}
   </style>
 </head>
 <body>
   <div class="box">
-    <div><strong>🎨 信笔涂鸦 · 联机抽牌房</strong> <span id="status" class="muted">（未连接）</span></div>
+    <div><strong>🎨 信笔涂鸦 · 联机抽牌房</strong> <span id="st" class="muted">（加载中...）</span></div>
     <div class="row">
-      <input id="nameInput" placeholder="你的昵称" style="width:110px" />
-      <button class="blue" id="createBtn">建4位房</button>
-      <input id="roomInput" placeholder="4位房号" maxlength="4" style="width:84px;text-align:center" />
-      <button class="ghost" id="joinBtn">加入</button>
-      <button class="ghost" id="copyBtn" disabled>复制邀请</button>
+      <input id="nm" placeholder="你的昵称" style="width:105px" />
+      <button class="blue" id="mk">建4位房</button>
+      <input id="rm" placeholder="4位房号" maxlength="4" style="width:80px;text-align:center" />
+      <button class="ghost" id="jn">加入</button>
+      <button class="ghost" id="cp">复制邀请</button>
     </div>
-    <div id="players" class="muted" style="margin-top:8px">成员：无</div>
+    <div id="pl" class="muted" style="margin-top:8px">成员：未进房</div>
   </div>
-
   <div class="box">
     <div class="row" style="margin-top:0">
-      <label class="muted"><input type="checkbox" id="autoRef" checked /> 抽后自动洗牌</label>
-      <label class="muted"><input type="checkbox" id="jokers" checked /> 含大小王</label>
-      <span id="deckInfo" class="muted">牌堆:54</span>
-      <button class="ghost" id="shuffleBtn">重洗</button>
+      <label class="muted"><input type="checkbox" id="ar" checked /> 自动重洗</label>
+      <label class="muted"><input type="checkbox" id="jk" checked /> 含大小王</label>
+      <span id="di" class="muted">牌堆:54</span>
+      <button class="ghost" id="sh">重洗</button>
     </div>
-    <div id="banner" class="muted" style="margin-top:8px">输入昵称并创建或加入房间</div>
-    <div id="cards" class="cards"></div>
+    <div id="bn" class="muted" style="margin-top:8px">可直接点下方抽牌，或建房联机</div>
+    <div id="cs" class="cards"></div>
     <div class="row" style="justify-content:center">
-      <button class="gold" id="draw1">抽 1 张</button>
-      <button class="ghost" id="draw3">连抽 3 张</button>
-      <button class="ghost" id="flipAll">翻面/盖牌</button>
+      <button class="gold" id="d1">抽 1 张</button>
+      <button class="ghost" id="d3">连抽 3 张</button>
+      <button class="ghost" id="fl">翻面/盖牌</button>
     </div>
   </div>
-
   <div class="box">
-    <div class="row" style="margin-top:0;justify-content:space-between">
-      <strong>📜 抽牌记录</strong>
-      <button class="ghost" id="clearLog">清空</button>
-    </div>
-    <div id="log" class="log muted">暂无记录</div>
+    <div class="row" style="margin-top:0;justify-content:space-between"><strong>📜 抽牌记录</strong><button class="ghost" id="cl">清空</button></div>
+    <div id="lg" class="log muted">暂无记录</div>
   </div>
-
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    const $ = id => document.getElementById(id);
     const DB_URL = "https://poke-fdd38-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const app = initializeApp({
-      apiKey: "AIzaSyBJDMoI6KqpQitCrnH1TRkwGGoqb1k3JCw",
-      authDomain: "poke-fdd38.firebaseapp.com",
-      databaseURL: DB_URL,
-      projectId: "poke-fdd38"
-    });
-    const db = getDatabase(app, DB_URL);
+    let db = null;
+    try {
+      const app = initializeApp({ apiKey: "AIzaSyBJDMoI6KqpQitCrnH1TRkwGGoqb1k3JCw", databaseURL: DB_URL, projectId: "poke-fdd38" });
+      db = getDatabase(app, DB_URL);
+      $("st").textContent = "（就绪 · 未进房）";
+    } catch (e) { $("st").textContent = "（离线模式）"; alert("数据库初始化异常: " + e.message); }
 
-    const cid = localStorage.getItem("pm_cid") || ("u_" + Math.random().toString(36).slice(2, 9));
-    localStorage.setItem("pm_cid", cid);
-
+    const cid = localStorage.getItem("pm_id") || ("u" + Math.random().toString(36).slice(2, 8));
+    localStorage.setItem("pm_id", cid);
+    $("nm").value = localStorage.getItem("pm_nm") || "";
     const suits = [["♠","黑桃",""],["♥","红桃","red"],["♦","方块","red"],["♣","梅花",""]];
     const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+    let room = "", unsub = null, S = { ar: true, jk: true, deck: [], drawn: [], hist: [], pl: {}, bn: "" };
 
-    let room = "", name = localStorage.getItem("pm_name") || "", unsub = null;
-    let S = { autoRefresh: true, includeJokers: true, deck: [], drawn: [], history: [], players: {}, banner: "" };
-
-    const $ = id => document.getElementById(id);
-    $("nameInput").value = name;
-
-    function makeDeck(withJokers) {
+    function newDeck(jk) {
       const d = [];
-      for (const [s, sn, col] of suits) for (const r of ranks) d.push({ s, sn, r, col, label: sn + r, flipped: true });
-      if (withJokers) {
-        d.push({ s: "🃏", sn: "小王", r: "小王", col: "", label: "小王", flipped: true });
-        d.push({ s: "🃏", sn: "大王", r: "大王", col: "red", label: "大王", flipped: true });
-      }
+      for (const [s, sn, c] of suits) for (const r of ranks) d.push({ s, r, c, lb: sn + r, bk: false });
+      if (jk) { d.push({ s: "🃏", r: "小王", c: "", lb: "小王", bk: false }, { s: "🃏", r: "大王", c: "red", lb: "大王", bk: false }); }
       for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
       return d;
     }
-
-    function render() {
-      $("autoRef").checked = S.autoRefresh;
-      $("jokers").checked = S.includeJokers;
-      $("deckInfo").textContent = "牌堆:" + S.deck.length;
-      if (S.banner) $("banner").textContent = S.b<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>信笔涂鸦 · 联机抽牌房</title>
-  <style>
-    body{margin:0;font-family:sans-serif;background:#123524;color:#f4f7f5;padding:14px}
-    .box{max-width:760px;margin:0 auto;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px;margin-bottom:12px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-    input{padding:8px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#fff;font-size:14px}
-    button{padding:8px 12px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:14px}
-    .gold{background:#f59e0b;color:#111}
-    .blue{background:#2563eb;color:#fff}
-    .ghost{background:#334155;color:#fff}
-    .cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:130px;align-items:center;margin:14px 0}
-    .card{width:96px;height:136px;border-radius:10px;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer}
-    .card.back{background:repeating-linear-gradient(45deg,#1e3a8a,#1e3a8a 6px,#172554 6px,#172554 12px);color:#fde68a;justify-content:center;align-items:center;border:2px solid #fff}
-    .red{color:#dc2626}
-    .log{max-height:180px;overflow:auto;font-size:13px;line-height:1.5}
-    .muted{color:#cbd5e1;font-size:13px}
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div><strong>🎨 信笔涂鸦 · 联机抽牌房</strong> <span id="status" class="muted">（未连接）</span></div>
-    <div class="row">
-      <input id="nameInput" placeholder="你的昵称" style="width:110px" />
-      <button class="blue" id="createBtn">建4位房</button>
-      <input id="roomInput" placeholder="4位房号" maxlength="4" style="width:84px;text-align:center" />
-      <button class="ghost" id="joinBtn">加入</button>
-      <button class="ghost" id="copyBtn" disabled>复制邀请</button>
-    </div>
-    <div id="players" class="muted" style="margin-top:8px">成员：无</div>
-  </div><div class="box">
-    <div class="row" style="margin-top:0">
-      <label class="muted"><input type="checkbox" id="autoRef" checked /> 抽后自动洗牌</label>
-      <label class="muted"><input type="checkbox" id="jokers" checked /> 含大小王</label>
-      <span id="deckInfo" class="muted">牌堆:54</span>
-      <button class="ghost" id="shuffleBtn">重洗</button>
-    </div>
-    <div id="banner" class="muted" style="margin-top:8px">输入昵称并创建或加入房间</div>
-    <div id="cards" class="cards"></div>
-    <div class="row" style="justify-content:center">
-      <button class="gold" id="draw1">抽 1 张</button>
-      <button class="ghost" id="draw3">连抽 3 张</button>
-      <button class="ghost" id="flipAll">翻面/盖牌</button>
-    </div>
-  </div>
-
-  <div class="box">
-    <div class="row" style="margin-top:0;justify-content:space-between">
-      <strong>📜 抽牌记录</strong>
-      <button class="ghost" id="clearLog">清空</button>
-    </div>
-    <div id="log" class="log muted">暂无记录</div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
-    const DB_URL = "https://poke-fdd38-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const app = initializeApp({
-      apiKey: "AIzaSyBJDMoI6KqpQitCrnH1TRkwGGoqb1k3JCw",
-      authDomain: "poke-fdd38.firebaseapp.com",
-      databaseURL: DB_URL,
-      projectId: "poke-fdd38"
-    });const db = getDatabase(app, DB_URL);
-
-    const cid = localStorage.getItem("pm_cid") || ("u_" + Math.random().toString(36).slice(2, 9));
-    localStorage.setItem("pm_cid", cid);
-
-    const suits = [["♠","黑桃",""],["♥","红桃","red"],["♦","方块","red"],["♣","梅花",""]];
-    const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-
-    let room = "", name = localStorage.getItem("pm_name") || "", unsub = null;
-    let S = { autoRefresh: true, includeJokers: true, deck: [], drawn: [], history: [], players: {}, banner: "" };
-
-    const $ = id => document.getElementById(id);
-    $("nameInput").value = name;
-
-    function makeDeck(withJokers) {
-      const d = [];
-      for (const [s, sn, col] of suits) for (const r of ranks) d.push({ s, sn, r, col, label: sn + r, flipped: true });
-      if (withJokers) {
-        d.push({ s: "🃏", sn: "小王", r: "小王", col: "", label: "小王", flipped: true });
-        d.push({ s: "🃏", sn: "大王", r: "大王", col: "red", label: "大王", flipped: true });
-      }
-      for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
-      return d;
-    }
-
-    function render() {
-      $("autoRef").checked = S.autoRefresh;
-      $("jokers").checked = S.includeJokers;
-      $("deckInfo").textContent = "牌堆:" + S.deck.length;
-      if (S.banner) $("banner").textContent = S.banner;
-
-      const pList = Object.entries(S.players || {});
-      $("players").textContent = room ? `房间 ${room} 成员(${pList.length})：` + pList.map(([, v]) => v.name).join("、") : "成员：未进房";
-
-      $("cards").innerHTML = "";
-      if (!S.drawn.length) $("cards").innerHTML = `<span class="muted">还没抽牌，点“抽 1 张”开始</span>`;
-      S.drawn.forEach((c, idx) => {
+    function sync(patch) { if (room && db) update(ref(db, `rooms/${room}`), patch).catch(e => alert("同步失败(请检查Firebase规则): " + e.message)); }
+    function drawUI() {
+      $("ar").checked = S.ar; $("jk").checked = S.jk; $("di").textContent = "牌堆:" + S.deck.length;
+      if (S.bn) $("bn").textContent = S.bn;
+      const ps = Object.values(S.pl || {}).map(x => x.name);
+      $("pl").textContent = room ? `房间 ${room} (${ps.length}人)：${ps.join("、") || "加载中"}` : "成员：未进房";
+      $("cs").innerHTML = S.drawn.length ? "" : `<span class="muted">点“抽 1 张”开始抽牌</span>`;
+S.drawn.forEach((c, i) => {
         const el = document.createElement("div");
-        el.className = "card " + (c.flipped ? "back" : c.col);
-        el.textContent = c.flipped ? "信笔涂鸦" : `${c.s} ${c.r}`;
-        el.onclick = async () => {
-          S.drawn[idx].flipped = !S.drawn[idx].flipped;
-          render();if (room) await update(ref(db, `rooms/${room}`), { drawn: S.drawn });
-        };
-        $("cards").appendChild(el);
+        el.className = "card " + (c.bk ? "back" : c.c);
+        el.textContent = c.bk ? "信笔涂鸦" : `${c.s}${c.r}`;
+        el.onclick = () => { S.drawn[i].bk = !S.drawn[i].bk; drawUI(); sync({ drawn: S.drawn }); };
+        $("cs").appendChild(el);
       });
-
-      $("log").innerHTML = S.history.length
-        ? S.history.map(h => `<div>[${h.t}] <b>${h.who}</b>：${h.label}</div>`).join("")
-        : "暂无记录";
+      $("lg").innerHTML = S.hist.length ? S.hist.map(h => `<div>[${h.t}] <b>${h.w}</b>：${h.lb}</div>`).join("") : "暂无记录";
     }
-
-    async function enterRoom(code, create) {
+    async function join(code, create) {
       code = (code || "").replace(/\D/g, "").slice(0, 4);
       if (code.length !== 4) return alert("请输入4位数字房号");
-      name = ($("nameInput").value || "").trim() || "玩家";
-      localStorage.setItem("pm_name", name);
+      if (!db) return alert("数据库未连接，请检查网络或代理");
+      const name = ($("nm").value || "").trim() || "玩家";
+      localStorage.setItem("pm_nm", name);
       if (unsub) unsub();
-      room = code;
-      $("roomInput").value = code;
-      $("copyBtn").disabled = false;
-      $("status").textContent = `（房间 ${code}）`;
-
-      const pRef = ref(db, `rooms/${code}/players/${cid}`);
-      await set(pRef, { name });
-      onDisconnect(pRef).remove();
-
-      if (create) {
-        S = { autoRefresh: $("autoRef").checked, includeJokers: $("jokers").checked, deck: makeDeck($("jokers").checked), drawn: [], history: [], players: { [cid]: { name } }, banner: `${name} 创建了房间 ${code}` };
-        await set(ref(db, `rooms/${code}`), S);
-      }
-
-      unsub = onValue(ref(db, `rooms/${code}`), snap => {
-        const d = snap.val();
-        if (!d) return;
-        S = {
-          autoRefresh: d.autoRefresh ?? true,
-          includeJokers: d.includeJokers ?? true,
-          deck: Array.isArray(d.deck) ? d.deck : makeDeck(d.includeJokers ?? true),
-          drawn: Array.isArray(d.drawn) ? d.drawn : [],
-          history: Array.isArray(d.history) ? d.history : [],
-          players: d.players || {},
-          banner: d.banner || ""
-        };
-        render();
-      });
-    }async function drawCards(n) {
-      name = ($("nameInput").value || "").trim() || name || "玩家";
-      localStorage.setItem("pm_name", name);
-      let deck = S.deck.length ? [...S.deck] : makeDeck(S.includeJokers);
-      const picked = [];
-      for (let i = 0; i < Math.min(n, deck.length); i++) picked.push({ ...deck.shift(), flipped: false });
-      if (!picked.length) return alert("牌堆空了，请重洗");
-      if (S.autoRefresh) deck = makeDeck(S.includeJokers);
-
-      const t = new Date().toTimeString().slice(0, 8);
-      const names = picked.map(x => x.label).join("、");
-      const history = [...picked.map(x => ({ who: name, label: x.label, t })).reverse(), ...S.history].slice(0, 80);
-      const banner = `${name} 抽到了 ${names}` + (S.autoRefresh ? "（已自动洗牌）" : `（剩${deck.length}张）`);
-
-      S = { ...S, deck, drawn: picked, history, banner };
-      render();
-      if (room) await update(ref(db, `rooms/${room}`), { deck, drawn: picked, history, banner });
+      room = code; $("rm").value = code; $("st").textContent = `（房间 ${code}）`;
+      try {
+        const pRef = ref(db, `rooms/${code}/pl/${cid}`);
+        await set(pRef, { name }); onDisconnect(pRef).remove();
+        if (create) {
+          S = { ar: $("ar").checked, jk: $("jk").checked, deck: newDeck($("jk").checked), drawn: [], hist: [], pl: { [cid]: { name } }, bn: `${name} 创建了房间 ${code}` };
+          await set(ref(db, `rooms/${code}`), S);
+        }
+        unsub = onValue(ref(db, `rooms/${code}`), snap => {
+          const d = snap.val(); if (!d) return;
+          S = { ar: d.ar ?? true, jk: d.jk ?? true, deck: Array.isArray(d.deck) ? d.deck : newDeck(d.jk ?? true), drawn: Array.isArray(d.drawn) ? d.drawn : [], hist: Array.isArray(d.hist) ? d.hist : [], pl: d.pl || {}, bn: d.bn || "" };
+          drawUI();
+        }, err => alert("读取房间失败: " + err.message));
+      } catch (e) { alert("进房失败(请确认Firebase数据库规则已改true): " + e.message); }
     }
-
-    $("createBtn").onclick = () => enterRoom(String(Math.floor(1000 + Math.random() * 9000)), true);
-    $("joinBtn").onclick = () => enterRoom($("roomInput").value, false);
-    $("copyBtn").onclick = async () => {
+    function pick(n) {
+      const name = ($("nm").value || "").trim() || "玩家";
+      localStorage.setItem("pm_nm", name);
+      let deck = S.deck.length ? [...S.deck] : newDeck(S.jk);
+      const got = [];
+      for (let i = 0; i < Math.min(n, deck.length); i++) got.push({ ...deck.shift(), bk: false });
+      if (!got.length) return alert("牌堆空了，请点重洗");
+      if (S.ar) deck = newDeck(S.jk);
+      const t = new Date().toTimeString().slice(0, 8);
+      S.deck = deck; S.drawn = got;
+      S.hist = [...got.map(x => ({ w: name, lb: x.lb, t })).reverse(), ...S.hist].slice(0, 60);
+      S.bn = `${name} 抽到了 ${got.map(x => x.lb).join("、")}`;
+      drawUI(); sync({ deck: S.deck, drawn: S.drawn, hist: S.hist, bn: S.bn });
+    }
+    $("mk").onclick = () => join(String(Math.floor(1000 + Math.random() * 9000)), true);
+    $("jn").onclick = () => join($("rm").value, false);
+    $("cp").onclick = async () => {
+      if (!room) return alert("请先建房或加入房间");
       const u = `${location.origin}${location.pathname}?room=${room}`;
-      try { await navigator.clipboard.writeText(`房号:${room} 链接:${u}`); alert("已复制邀请"); } catch { alert(`房号:${room}`); }
-    };
-    $("draw1").onclick = () => drawCards(1);
-    $("draw3").onclick = () => drawCards(3);
-    $("flipAll").onclick = async () => {
-      if (!S.drawn.length) return;
-      const toBack = !S.drawn[0].flipped;
-      S.drawn = S.drawn.map(c => ({ ...c, flipped: toBack }));
-      render();
-      if (room) await update(ref(db, `rooms/${room}`), { drawn: S.drawn });
-    };
-    $("shuffleBtn").onclick = async () => {
-      S.deck = makeDeck(S.includeJokers);
-      S.drawn = [];
-      S.banner = `已重新洗牌(${S.deck.length}张)`;
-      render();
-      if (room) await update(ref(db, `rooms/${room}`), { deck: S.deck, drawn: S.drawn, banner: S.banner });
-    };$("autoRef").onchange = async e => { S.autoRefresh = e.target.checked; if (room) await update(ref(db, `rooms/${room}`), { autoRefresh: S.autoRefresh }); };
-    $("jokers").onchange = async e => {
-      S.includeJokers = e.target.checked;
-      S.deck = makeDeck(S.includeJokers);
-      S.drawn = [];
-      render();
-      if (room) await update(ref(db, `rooms/${room}`), { includeJokers: S.includeJokers, deck: S.deck, drawn: [] });
-    };
-    $("clearLog").onclick = async () => { S.history = []; render(); if (room) await update(ref(db, `rooms/${room}`), { history: [] }); };
-
-    S.deck = makeDeck(true);
-    render();
-    const qRoom = (new URLSearchParams(location.search).get("room") || "").replace(/\D/g, "").slice(0, 4);
-    if (qRoom.length === 4) { $("roomInput").value = qRoom; if (name) enterRoom(qRoom, false); }
+      try { await navigator.clipboard.writeText(`房号:${room} 链接:${u}`); alert("已复制房号和链接"); } catch { alert(`房号:${room} 链接:${u}`); }
+    };$("d1").onclick = () => pick(1);
+    $("d3").onclick = () => pick(3);
+    $("fl").onclick = () => { if (!S.drawn.length) return; const b = !S.drawn[0].bk; S.drawn = S.drawn.map(c => ({ ...c, bk: b })); drawUI(); sync({ drawn: S.drawn }); };
+    $("sh").onclick = () => { S.deck = newDeck(S.jk); S.drawn = []; S.bn = "已重新洗牌"; drawUI(); sync({ deck: S.deck, drawn: [], bn: S.bn }); };
+    $("ar").onchange = e => { S.ar = e.target.checked; sync({ ar: S.ar }); };
+    $("jk").onchange = e => { S.jk = e.target.checked; S.deck = newDeck(S.jk); S.drawn = []; drawUI(); sync({ jk: S.jk, deck: S.deck, drawn: [] }); };
+    $("cl").onclick = () => { S.hist = []; drawUI(); sync({ hist: [] }); };
+    S.deck = newDeck(true); drawUI();
+    const qr = (new URLSearchParams(location.search).get("room") || "").replace(/\D/g, "").slice(0, 4);
+    if (qr.length === 4) { $("rm").value = qr; if ($("nm").value) join(qr, false); }
   </script>
 </body>
 </html>
